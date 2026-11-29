@@ -88,3 +88,7 @@ Assets/Fonts/     Special Elite typewriter font
 - Font: **Special Elite** by Astigmatic (Apache License 2.0).
 - 3D assets: see the table above.
 - Built with help from Claude (Anthropic).
+
+## License
+
+The code in this repository is released under the [MIT License](LICENSE). Third-party assets keep their own licences (see above).
