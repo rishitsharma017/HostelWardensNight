@@ -17,6 +17,9 @@ A first-person horror game made in **Unity 6.3 (URP)** as a college class projec
 | ![The old phone with tonight's rules](docs/screenshots/phone.jpg) | ![The far end of the corridor](docs/screenshots/corridor-end.jpg) |
 | *The old warden calls with new rules.* | *"They know your name."* |
 
+![It's coming. Run to the Warden's Room.](docs/screenshots/demon-running.jpg)
+*It's coming. Run to the Warden's Room.*
+
 ## How to play
 
 Knock on all 8 doors (rooms 101–108) before **4:00 AM**. When a door opens, compare the student with the **register** (his correct name and ID photo), then decide:
