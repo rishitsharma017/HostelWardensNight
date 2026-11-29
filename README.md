@@ -1,5 +1,7 @@
 # Hostel Warden's Night
 
+![Hostel Warden's Night - main menu](docs/screenshots/main-menu.jpg)
+
 A first-person horror game made in **Unity 6.3 (URP)** as a college class project.
 
 > It's 2:00 AM. You're the night warden of an old boys' hostel, doing the room check with a flashlight and a register.
