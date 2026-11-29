@@ -4,6 +4,9 @@
 
 A first-person horror game made in **Unity 6.3 (URP)** as a college class project.
 
+### [⬇ Download for Windows (v1.0)](https://github.com/rishitsharma017/HostelWardensNight/releases/latest)
+Unzip the file and run `HostelWardensNight.exe`. You don't need Unity.
+
 > It's 2:00 AM. You're the night warden of an old boys' hostel, doing the room check with a flashlight and a register.
 > At every door, a "student" answers. Some of them aren't students.
 > **Trust the register, not the faces.**
