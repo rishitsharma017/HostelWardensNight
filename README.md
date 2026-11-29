@@ -141,7 +141,6 @@ Assets/Fonts/     Special Elite typewriter font
 - Sound effects from **Freesound.org**. The authors and links are in [`Assets/Audio/CREDITS.txt`](Assets/Audio/CREDITS.txt). Some sounds were generated with code.
 - Font: **Special Elite** by Astigmatic (Apache License 2.0).
 - 3D assets: see *Running it from source* above.
-- Built with help from Claude (Anthropic).
 
 <div align="center">
 
