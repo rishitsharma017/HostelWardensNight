@@ -1,0 +1,33 @@
+HOSTEL WARDEN'S NIGHT - SOUND CREDITS
+=====================================
+
+Sounds from Freesound.org (https://freesound.org). The number is the Freesound sound ID:
+open https://freesound.org/s/<ID>/ to see each sound's licence.
+CC0 = no credit needed. CC-BY = you MUST credit the author (keep this list in your game / slides).
+
+ID      Author              Original name                                   Used as
+------  ------------------  ----------------------------------------------  ------------------------------------
+256513  hunter4708          knock-on-the-door                               Knock_1/2/3.wav (cut into 3 knocks)
+455324  rambler52           heavy-door-creaking_05                          DoorCreak_Open.wav + DoorCreak_Close.wav
+462665  hisoul              angry-door-wooden-entrance-open-close-slam      DoorSlam.wav (trimmed to the slam)
+459964  florianreichelt     footsteps-on-concrete                           Footsteps/ (cut into single steps)
+638895  developer_jake      fluorescent-lightbulb-hum-buzz-extended         LightBuzz.mp3
+881763  qvantor             fluorescent-light-flicker-on                    LightFlicker.wav
+369017  patobottos          heartbeats-61                                   Heartbeat_Loop.wav (first 20 s)
+856171  brktkrgll           racing-panic-heartbeat-adrenaline-pulse         Heartbeat_Panic.mp3 (Demon chase)
+792795  starlion365         horror-possessed-scream                         Scream.wav (trimmed)
+565803  bainmack            jump_scare2                                     JumpScareSting.wav
+513332  shelbyshark         horrorsting1                                    HorrorSting.mp3
+502506  rudmer_rotteveel    small_flashlight_click_on_fast                  FlashlightClick.wav
+193818  geoneo0             four_voices_whispering_6_wecho                  Whispers.wav
+725210  zombieallen         evil-screech                                    DemonRoar.wav + DemonGrowl.wav (Demon screams)
+686445  dogwelder           creepy-laugh-with-effects                       Laugh_... (best 4 s)
+643669  snowfightstudios    man-sobbing-crying-or-whimpering                Cry_... (real crying)
+
+Made for this project (no licence needed):
+  RegisterPage.wav, BatteryPickup.wav, DoorLock.wav, RatSqueak_1/2/3.wav, RatScurry_Loop.wav,
+  PhoneRing.wav, PhonePickup.wav, PhoneStatic_Loop.wav,
+  Rain_Loop.wav, Thunder_1.wav, Thunder_2.wav, Drip_Loop.wav
+  Wall pictures in Assets/Art/Story (notices, posters, graffiti, handprints) - drawn with code using Windows fonts  - generated with code (filtered noise + tones)
+
+Ambience/stingers also come from the "Unnerving Ambient Sounds - Horror Game Sound Effect Pack" (Asset Store).
