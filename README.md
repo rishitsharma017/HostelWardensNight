@@ -1,118 +1,99 @@
 <div align="center">
 
-![Hostel Warden's Night - main menu](docs/screenshots/main-menu.jpg)
+![Hostel Warden's Night](docs/screenshots/main-menu.jpg)
 
-# Hostel Warden's Night
+# HOSTEL WARDEN'S NIGHT
 
-*Block C. 2:00 AM. Eight doors. Not all of them are students.*
+**Block C. 2:00 AM. Eight doors. Not all of them are students.**
 
-![Unity 6.3](https://img.shields.io/badge/Unity-6.3_URP-black?logo=unity)
-![Windows](https://img.shields.io/badge/platform-Windows-0a4d68)
-![Genre](https://img.shields.io/badge/genre-psychological_horror-8b0000)
-![License](https://img.shields.io/badge/license-MIT-555)
+![Unity 6.3](https://img.shields.io/badge/Unity-6.3_URP-111?logo=unity&style=for-the-badge)
+![Windows](https://img.shields.io/badge/Windows-111?style=for-the-badge)
+![Horror](https://img.shields.io/badge/Horror-8b0000?style=for-the-badge)
 
-### [⬇ Download for Windows (v1.0)](https://github.com/rishitsharma017/HostelWardensNight/releases/latest)
-Unzip the file and run `HostelWardensNight.exe`. You don't need Unity.
+[![Download for Windows](https://img.shields.io/badge/DOWNLOAD_FOR_WINDOWS-v1.0-8b0000?style=for-the-badge)](https://github.com/rishitsharma017/HostelWardensNight/releases/latest)
 
 </div>
 
 ---
 
-You're the night warden of an old boys' hostel. With a flashlight and a register, you knock on every door before **4:00 AM**. Someone answers each one. Mark them **present**, or **lock the door**.
+You are the night warden of an old boys' hostel. Your job is a room check: knock on all eight doors before 4:00 AM and confirm that every student is where he should be.
 
-![The hostel corridor at 2:07 AM](docs/screenshots/corridor.jpg)
+Someone answers every door. Some of them aren't students.
 
-## 🚪 Who's at the door?
-
-<table>
-<tr>
-<td width="50%"><img src="docs/screenshots/student-closeup.jpg" alt="A student answers the door"></td>
-<td width="50%"><img src="docs/screenshots/register-page.jpg" alt="The hostel register"></td>
-</tr>
-<tr>
-<td align="center"><i>He says he's on the register...</i></td>
-<td align="center"><i>...but is he?</i></td>
-</tr>
-</table>
-
-Each fake has exactly **one** thing wrong with it. Find it.
-
-| | Clue | | Clue |
-|---|---|---|---|
-| 🪪 | Wrong name | 👁️ | Red eyes |
-| 🖼️ | Face doesn't match the photo | 🌑 | **No shadow** under your flashlight |
-| 🔄 | Head twisted the wrong way | 🗣️ | A line no student would say |
-| ⬆️ | Leans toward you | 🦴 | Moves wrong |
-
-## ☎️ The phone on the warden's desk
-
-<table>
-<tr>
-<td width="55%"><img src="docs/screenshots/phone-closeup.jpg" alt="The old phone"></td>
-<td>
-
-It rings twice a night.
-
-The old warden has **new rules**, like *"real boys always say 'sir'"*.
-
-Some of the fakes behind the doors you haven't checked yet will break them.
-
-Miss the call and you'll never know the rule.
-
-</td>
-</tr>
-</table>
-
-## 🩸 The building remembers
-
-<table>
-<tr>
-<td width="55%"><img src="docs/screenshots/missing-poster.jpg" alt="A missing poster and a newspaper clipping"></td>
-<td width="45%"><img src="docs/screenshots/wall-writing.jpg" alt="'They know your name' written on the wall"></td>
-</tr>
-<tr>
-<td align="center"><i>STUDENT VANISHES FROM HOSTEL</i></td>
-<td align="center"><i>Someone was here before you.</i></td>
-</tr>
-</table>
-
-## 👹 Three mistakes
-
-![It's coming. Run to the Warden's Room.](docs/screenshots/demon-cinematic.jpg)
-
-Get three rooms wrong and the **Demon** is released. Your only chance is to reach the Warden's Room, and it only saves you **once**.
-
-<p align="center"><img src="docs/screenshots/demon-running.jpg" width="70%" alt="The Demon at the end of the corridor"></p>
+![The corridor](docs/screenshots/corridor.jpg)
 
 ---
 
-## 🎮 Controls
+### Knock. Look. Decide.
+
+When a door opens, compare whoever is standing there with the register: his name, his face, his ID photo. **Mark him present**, or **lock the door**.
+
+![A student answers the door](docs/screenshots/student-at-door.jpg)
+
+Every fake has exactly one thing wrong with it. It might be a wrong name, a face that doesn't match the photo, red eyes, a head turned too far, a creepy line, or the way it leans toward you. Or it might cast **no shadow** under your flashlight.
+
+![The hostel register](docs/screenshots/register.jpg)
+
+---
+
+### The phone
+
+An old phone sits on the warden's desk. It rings twice a night. The last warden has new rules for you, and some of the things behind the doors will break them.
+
+![The phone](docs/screenshots/phone.jpg)
+
+---
+
+### The corridor remembers
+
+Missing-person posters. Newspaper clippings. Writing on the walls. Blood that wasn't there when the night started.
+
+![The far end of the corridor](docs/screenshots/corridor-end.jpg)
+
+---
+
+### Three mistakes
+
+Get three rooms wrong and something is released into the corridor. Run to the Warden's Room. It will only save you once.
+
+![The Demon is released](docs/screenshots/demon-chase.jpg)
+
+![The Demon](docs/screenshots/demon-running.jpg)
+
+---
+
+## Controls
 
 | Key | Action |
 |---|---|
 | WASD / Shift | Move / sprint |
 | Mouse | Look |
 | E | Knock, answer the phone, pick up batteries |
-| F | Flashlight (watch the battery) |
-| TAB | Register (click a photo to enlarge it) |
+| F | Flashlight |
+| TAB | Open the register |
 | 1 / 2 | Mark Present / Lock Door |
 | Esc | Pause |
 
-## ✨ Features
+## Features
 
-- **Every night is different.** A random seed shuffles names, faces, fakes, clues, room themes, lights and props.
-- **Generated from code.** One **"Build Everything"** editor tool creates both scenes: the corridor, rooms, lighting, UI and managers.
-- **Clean object-oriented code.** All 8 clues extend an abstract `FakeTell` class, so adding a new clue is one small subclass.
-- **A live register.** An off-screen camera takes the ID photos while the game runs.
-- **Atmosphere.** A thunderstorm with lightning, dust in the flashlight beam, flickering tube lights, rats, blood trails, and stories told on the walls.
-- **Two monsters.** The Book Head, which you banish with your flashlight, and the Demon chase.
+- **No two nights are the same.** A random seed shuffles names, faces, fakes, clues, rooms, lights and props.
+- **Eight clue types,** built on an abstract `FakeTell` class with one subclass per clue.
+- **Phone rules** that change what counts as a fake halfway through the night.
+- **A register with live ID photos,** taken by an off-screen camera while the game runs.
+- **Atmosphere:** a thunderstorm and lightning, dust in the flashlight beam, flickering tube lights, rats, and blood trails.
+- **Two monsters:** the Book Head and the Demon.
+- **Generated from code.** One "Build Everything" editor tool creates both scenes.
+
+## Download
+
+Get the latest build from [**Releases**](https://github.com/rishitsharma017/HostelWardensNight/releases/latest). Unzip it and run `HostelWardensNight.exe`. Windows 10/11, 64-bit. Headphones recommended.
 
 <details>
-<summary><b>🛠️ Running it from source</b></summary>
+<summary><b>Running it from source</b></summary>
 
 <br>
 
-This repo contains **only my own work**: scripts, the builder, generated textures and sounds, scenes and settings. The licensed third-party assets are **not included**, because their licences don't allow re-sharing. Add them to `Assets/` first:
+This repo contains only my own work: scripts, the editor builder, generated textures and sounds, scenes and settings. The licensed third-party assets are **not included**, because their licences don't allow re-sharing. Add them to `Assets/` first:
 
 | Asset | Where it goes |
 |---|---|
@@ -138,14 +119,15 @@ Assets/Fonts/     Special Elite typewriter font
 
 ## Credits
 
-- Sound effects from **Freesound.org**. The authors and links are in [`Assets/Audio/CREDITS.txt`](Assets/Audio/CREDITS.txt). Some sounds were generated with code.
+- Sound effects from **Freesound.org**. The authors are listed in [`Assets/Audio/CREDITS.txt`](Assets/Audio/CREDITS.txt).
 - Font: **Special Elite** by Astigmatic (Apache License 2.0).
-- 3D assets: see *Running it from source* above.
+- 3D models and some sounds: the Unity Asset Store packs and Mixamo characters listed above.
+
+Code released under the [MIT License](LICENSE).
 
 <div align="center">
+<br>
 
-**Made as a college class project.** The code is released under the [MIT License](LICENSE). Third-party assets keep their own licences.
-
-*Trust the register, not the faces.*
+***Trust the register, not the faces.***
 
 </div>
