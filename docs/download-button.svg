@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="84" viewBox="0 0 420 84">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a0505"/>
+      <stop offset="1" stop-color="#0c0101"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#b30000"/>
+      <stop offset="0.5" stop-color="#5a0000"/>
+      <stop offset="1" stop-color="#b30000"/>
+    </linearGradient>
+  </defs>
+  <rect x="1.5" y="1.5" width="417" height="81" rx="3" fill="url(#bg)" stroke="url(#edge)" stroke-width="3"/>
+  <!-- download arrow -->
+  <g transform="translate(34 42)" stroke="#d40000" stroke-width="4" fill="none" stroke-linecap="square">
+    <line x1="0" y1="-16" x2="0" y2="6"/>
+    <polyline points="-10,-4 0,6 10,-4"/>
+    <line x1="-14" y1="16" x2="14" y2="16"/>
+  </g>
+  <line x1="68" y1="16" x2="68" y2="68" stroke="#4a0000" stroke-width="2"/>
+  <text x="88" y="43" font-family="'Courier New', Courier, monospace" font-weight="bold" font-size="21" letter-spacing="2" fill="#f2e6d0">DOWNLOAD FOR WINDOWS</text>
+  <text x="88" y="64" font-family="'Courier New', Courier, monospace" font-size="13" letter-spacing="1.5" fill="#9a8a80">v1.0  ·  64-bit  ·  396 MB  ·  free</text>
+</svg>

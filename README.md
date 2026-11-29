@@ -10,7 +10,7 @@
 ![Windows](https://img.shields.io/badge/Windows-111?style=for-the-badge)
 ![Horror](https://img.shields.io/badge/Horror-8b0000?style=for-the-badge)
 
-[![Download for Windows](https://img.shields.io/badge/DOWNLOAD_FOR_WINDOWS-v1.0-8b0000?style=for-the-badge)](https://github.com/rishitsharma017/HostelWardensNight/releases/latest)
+<a href="https://github.com/rishitsharma017/HostelWardensNight/releases/latest"><img src="docs/download-button.svg" alt="Download for Windows" width="420"></a>
 
 </div>
 
