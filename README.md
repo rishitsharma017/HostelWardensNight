@@ -6,6 +6,17 @@ A first-person horror game made in **Unity 6.3 (URP)** as a college class projec
 > At every door, a "student" answers. Some of them aren't students.
 > **Trust the register, not the faces.**
 
+![The hostel corridor at 2 AM](docs/screenshots/corridor.jpg)
+
+## Screenshots
+
+| | |
+|---|---|
+| ![A student answers the door](docs/screenshots/student-at-door.jpg) | ![The Demon is released](docs/screenshots/demon-chase.jpg) |
+| *A "student" answers the door. Is he real?* | *Three mistakes and the Demon comes for you.* |
+| ![The old phone with tonight's rules](docs/screenshots/phone.jpg) | ![The far end of the corridor](docs/screenshots/corridor-end.jpg) |
+| *The old warden calls with new rules.* | *"They know your name."* |
+
 ## How to play
 
 Knock on all 8 doors (rooms 101–108) before **4:00 AM**. When a door opens, compare the student with the **register** (his correct name and ID photo), then decide:
