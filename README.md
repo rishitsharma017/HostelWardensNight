@@ -17,6 +17,9 @@ A first-person horror game made in **Unity 6.3 (URP)** as a college class projec
 | ![The old phone with tonight's rules](docs/screenshots/phone.jpg) | ![The far end of the corridor](docs/screenshots/corridor-end.jpg) |
 | *The old warden calls with new rules.* | *"They know your name."* |
 
+![The hostel register with ID photos](docs/screenshots/register.jpg)
+*The register: every room's real name and ID photo, your notes, and tonight's phone rule.*
+
 ![It's coming. Run to the Warden's Room.](docs/screenshots/demon-running.jpg)
 *It's coming. Run to the Warden's Room.*
 
