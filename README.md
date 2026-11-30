@@ -133,7 +133,7 @@ Assets/Fonts/     Special Elite typewriter font
 
 The full [**project report (PDF)**](docs/Project-Report.pdf) covers the Unity systems used, the game design, the clue and phone-rule systems, the architecture and OOP concepts, procedural scene generation, the monsters, the death scene, testing and results.
 
-Made for *Foundations of Immersive Technology* by Rishit Sharma, Param Ankam and Ruthvik Jasthi.
+Made for *Foundations of Immersive Technology* by [Rishit Sharma](https://github.com/rishitsharma017), [Param Ankam](https://github.com/ParamA9) and [Ruthvik Jasthi](https://github.com/jastiruthvik-web).
 
 ## Credits
 
