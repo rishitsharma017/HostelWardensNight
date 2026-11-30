@@ -9,6 +9,7 @@
 ![Unity 6.3](https://img.shields.io/badge/Unity-6.3_URP-111?logo=unity&style=for-the-badge)
 ![Windows](https://img.shields.io/badge/Windows-111?style=for-the-badge)
 ![Horror](https://img.shields.io/badge/Horror-8b0000?style=for-the-badge)
+[![Project report](https://img.shields.io/badge/Project_report-PDF-2a3331?style=for-the-badge)](docs/Project-Report.pdf)
 
 <a href="https://github.com/rishitsharma017/HostelWardensNight/releases/latest"><img src="docs/download-button.svg" alt="Download for Windows" width="420"></a>
 
@@ -127,6 +128,12 @@ Assets/Fonts/     Special Elite typewriter font
 ```
 
 </details>
+
+## Project report
+
+The full [**project report (PDF)**](docs/Project-Report.pdf) covers the Unity systems used, the game design, the clue and phone-rule systems, the architecture and OOP concepts, procedural scene generation, the monsters, the death scene, testing and results.
+
+Made for *Foundations of Immersive Technology* by Rishit Sharma, Param Ankam and Ruthvik Jasthi.
 
 ## Credits
 
