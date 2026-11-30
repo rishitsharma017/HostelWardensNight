@@ -44,7 +44,7 @@ public static class HostelUIBuilder
         TMP_Text clock = Text("Clock", hud.transform, "2:00 AM", 44, OffWhite, TextAlignmentOptions.TopLeft);
         Place(clock.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(48, -36), new Vector2(420, 60));
 
-        TMP_Text rooms = Text("RoomsChecked", hud.transform, "Rooms checked  0 / 8", 22, Dim, TextAlignmentOptions.TopLeft);
+        TMP_Text rooms = Text("RoomsChecked", hud.transform, "Rooms checked  0 / 10", 22, Dim, TextAlignmentOptions.TopLeft);
         Place(rooms.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(50, -92), new Vector2(420, 34));
 
         TMP_Text sanity = Text("Sanity", hud.transform, "SANITY   O O O", 26, OffWhite, TextAlignmentOptions.TopRight);
@@ -100,17 +100,19 @@ public static class HostelUIBuilder
         TMP_Text header = Text("Header", page.transform, "<b>ROOM</b><pos=13%><b>PHOTO</b><pos=31%><b>NAME</b><pos=79%><b>NOTE</b>", 20, new Color(0.2f, 0.2f, 0.22f, 0.9f), TextAlignmentOptions.TopLeft);
         PlaceRows(header.rectTransform, 200, 30);
 
-        TMP_Text entries = Text("Entries", page.transform, "", 27, Ink, TextAlignmentOptions.TopLeft);
+        TMP_Text entries = Text("Entries", page.transform, "", 24, Ink, TextAlignmentOptions.TopLeft);
         entries.lineSpacingAdjustment = 0f;
         entries.richText = true;
-        PlaceRows(entries.rectTransform, HostelTextures.FirstRowTop, HostelTextures.RowHeight * 9);
+        PlaceRows(entries.rectTransform, HostelTextures.FirstRowTop, HostelTextures.RowHeight * 11);
+        U.SetFloat(register, "lineHeight", HostelTextures.RowHeight);
         // Force every line to the ruled-line spacing of the paper texture.
         entries.text = "";
         U.Set(register, "entriesText", entries);
 
         // ID photos: one small "pasted-in" photo per row, between the room number and the name.
-        RawImage[] photos = new RawImage[8];
-        Button[] photoButtons = new Button[8];
+        const int registerRows = 10;   // one row per room
+        RawImage[] photos = new RawImage[registerRows];
+        Button[] photoButtons = new Button[registerRows];
         System.Random tilt = new System.Random(3);
         for (int i = 0; i < photos.Length; i++)
         {
@@ -119,9 +121,9 @@ public static class HostelUIBuilder
             RectTransform frt = frame.rectTransform;
             frt.anchorMin = frt.anchorMax = new Vector2(0f, 1f);
             frt.pivot = new Vector2(0.5f, 0.5f);
-            frt.sizeDelta = new Vector2(52f, 52f);
-            // Centred on the text line (the text's middle is ~14 px below the row top).
-            frt.anchoredPosition = new Vector2(HostelTextures.MarginX + 18f + 0.13f * 596f + 28f, -(rowTop + 11f));
+            frt.sizeDelta = new Vector2(44f, 44f);
+            // Centred on the text line (the text's middle is ~12 px below the row top).
+            frt.anchoredPosition = new Vector2(HostelTextures.MarginX + 18f + 0.13f * 596f + 28f, -(rowTop + 9f));
             frt.localRotation = Quaternion.Euler(0f, 0f, (float)(tilt.NextDouble() * 3.0 - 1.5)); // only slightly crooked
             frame.raycastTarget = true;
             Button btn = frame.gameObject.AddComponent<Button>();
@@ -298,9 +300,11 @@ public static class HostelUIBuilder
         if (a.vignetteSprite == null) vignette.color = new Color(0, 0, 0, 0.4f);
 
         // Dark band on the left so the text is readable over the corridor.
-        Image band = ImageObj("LeftShade", root, new Color(0f, 0f, 0f, 0.55f));
+        // Dark on the left behind the text, fading SMOOTHLY into the corridor (no hard edge).
+        Image band = ImageObj("LeftShade", root, a.sideFadeSprite != null ? Color.white : new Color(0f, 0f, 0f, 0.55f));
+        band.sprite = a.sideFadeSprite;
         RectTransform bandRT = band.rectTransform;
-        bandRT.anchorMin = new Vector2(0, 0); bandRT.anchorMax = new Vector2(0.42f, 1);
+        bandRT.anchorMin = new Vector2(0, 0); bandRT.anchorMax = new Vector2(0.62f, 1);
         bandRT.offsetMin = Vector2.zero; bandRT.offsetMax = Vector2.zero;
         band.raycastTarget = false;
 

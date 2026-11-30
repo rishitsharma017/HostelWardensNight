@@ -14,7 +14,8 @@ using UnityEngine.SceneManagement;
 ///   Fake + Present  -> wrong, -1 sanity AND +1 danger
 /// WIN:  all doors checked before 4 AM with sanity above 0.
 /// DEMON: sanity 0 OR danger 3 releases the Demon. Run to the Warden's Room to survive (only once!).
-/// LOSE: caught by the Demon, a 2nd Demon release, or 4 AM with doors left.
+/// LOSE: caught by the Demon, found in the Warden's Room (not under the bed), a 2nd Demon release,
+///       or 4 AM with doors left. Every loss plays the same death scene (JumpScare.PlayDeath).
 /// </summary>
 public class GameManager : MonoBehaviour
 {
@@ -27,7 +28,7 @@ public class GameManager : MonoBehaviour
 
     [Header("Testing (turn OFF before presenting / for the real game)")]
     [Tooltip("ON = (1) after a wrong decision the subtitle names the clue you missed, and (2) the end screen shows a Night Report of every room. Only for testing.")]
-    [SerializeField] private bool testingMode = true;
+    [SerializeField] private bool testingMode = false; // tick in the Inspector to test (clue labels, hints, Night Report)
 
     [Header("Intro")]
     [SerializeField] private float introMinSeconds = 2.5f; // can't skip the note before this
@@ -62,6 +63,7 @@ public class GameManager : MonoBehaviour
         Instance = this;
         Time.timeScale = 1f;
         AudioListener.pause = false;
+        FlickerLight.Blackout = false;
 
         // VSync: show frames in step with the monitor, so movement looks evenly smooth.
         QualitySettings.vSyncCount = 1;
@@ -80,7 +82,7 @@ public class GameManager : MonoBehaviour
         }
     }
 
-    private int TotalDoors => StudentManager.Instance != null ? StudentManager.Instance.DoorCount : 8;
+    private int TotalDoors => StudentManager.Instance != null ? StudentManager.Instance.DoorCount : 10;
 
     private void Update()
     {
@@ -179,7 +181,7 @@ public class GameManager : MonoBehaviour
             }
             else
             {
-                Lose("You already escaped it once. There was no second chance.");
+                Lose("You already escaped it once. There was no second chance.", "IT CAME BACK.", false);
             }
         }
         else if (doorsChecked >= TotalDoors)
@@ -198,14 +200,14 @@ public class GameManager : MonoBehaviour
         SanityManager sanity = SanityManager.Instance;
         if (sanity == null || !(sanity.IsInsane || sanity.IsDangerMax)) return;
         if (!escapeUsed) StartDemonChase();
-        else Lose("You already escaped it once. There was no second chance.");
+        else Lose("You already escaped it once. There was no second chance.", "IT CAME BACK.", false);
     }
 
     /// <summary>ClockManager calls this at 4:00 AM.</summary>
     public void OnTimeUp()
     {
         if (State != GameState.Playing) return;
-        if (doorsChecked < TotalDoors) Lose("4:00 AM. The register was never finished.");
+        if (doorsChecked < TotalDoors) Lose("4:00 AM. The register was never finished.", "4:00 AM", true);
     }
 
     // ------------------------------------------------------------------ win / lose
@@ -222,12 +224,20 @@ public class GameManager : MonoBehaviour
             UIManager.Instance.ShowEndScreen(true, correctCount, wrongCount, "The sun rises over the hostel. Every room is accounted for.", BuildNightReport());
     }
 
-    private void Lose(string reason)
+    /// <summary>title = big text at the start of the death scene, chime = the clock strikes 4.</summary>
+    private void Lose(string reason, string title, bool chime)
     {
+        BeginDeathScene();
+        if (JumpScare.Instance != null) JumpScare.Instance.PlayDeath(title, chime, () => ShowGameOver(reason));
+        else ShowGameOver(reason);
+    }
+
+    /// <summary>The death scene is starting: freeze the clock, hide the HUD, stop the random scares.</summary>
+    public void BeginDeathScene()
+    {
+        if (State == GameState.JumpScare || State == GameState.Ended) return;
         State = GameState.JumpScare;
         EndCommon();
-        if (JumpScare.Instance != null) JumpScare.Instance.Play(() => ShowGameOver(reason));
-        else ShowGameOver(reason);
     }
 
     /// <summary>
@@ -239,19 +249,15 @@ public class GameManager : MonoBehaviour
         escapeUsed = true;
         if (ClockManager.Instance != null) ClockManager.Instance.StopClock();
         if (Register.Instance != null) Register.Instance.Close();
-        const string reason = "It caught you before you reached the Warden's Room.";
-        if (JumpScare.Instance != null) JumpScare.Instance.StartChase(OnCaughtByDemon(reason), OnEscapedDemon);
-        else ShowGameOver(reason);
+        if (JumpScare.Instance != null) JumpScare.Instance.StartChase(OnCaughtByDemon, OnEscapedDemon);
+        else ShowGameOver("It caught you before you reached the Warden's Room.");
     }
 
-    private System.Action OnCaughtByDemon(string reason)
+    /// <summary>The death scene has finished: show the end screen with the reason.</summary>
+    private void OnCaughtByDemon(string reason)
     {
-        return () =>
-        {
-            State = GameState.JumpScare;
-            EndCommon();
-            ShowGameOver(reason);
-        };
+        BeginDeathScene();
+        ShowGameOver(reason);
     }
 
     /// <summary>The player hid in the Warden's Room and survived. The night goes on...</summary>

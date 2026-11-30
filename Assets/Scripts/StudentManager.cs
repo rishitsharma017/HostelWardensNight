@@ -8,7 +8,7 @@ using UnityEngine.Rendering.Universal;
 ///  1. Gives every room a random Indian boy's name (this becomes the register).
 ///  2. Gives every room a UNIQUE LOOK (model + clothes + hair + skin + height), no repeats.
 ///  3. Takes an ID PHOTO of every real student for the register.
-///  4. Randomly picks 3-4 rooms to be FAKES and gives each ONE random "tell" (clue).
+///  4. Randomly picks 3-5 rooms (of the 10) to be FAKES and gives each ONE random "tell" (clue).
 ///     Tonight's 2 PHONE RULES: for each rule, one fake's clue is "breaks this rule".
 ///     (A "wrong face" fake wears ANOTHER room's look - compare him with the photo!)
 ///  5. Creates the student in every doorway (hidden until you knock).
@@ -40,7 +40,7 @@ public class StudentManager : MonoBehaviour
 
     [Header("Difficulty")]
     [SerializeField] private int minFakes = 3;
-    [SerializeField] private int maxFakes = 4;
+    [SerializeField] private int maxFakes = 5;
     [SerializeField] private int minTellsPerFake = 1;
     [SerializeField] private int maxTellsPerFake = 1;   // each fake has exactly ONE random clue (raise to 2 for an easier game)
 
@@ -217,8 +217,16 @@ public class StudentManager : MonoBehaviour
         List<GameObject> models = new List<GameObject>();
         if (studentModels != null) foreach (GameObject m in studentModels) if (m != null) models.Add(m);
 
-        // Models with a separate shirt material can be varied the most - give them the extra copies.
-        models.Sort((a, b) => HasShirtSlot(b).CompareTo(HasShirtSlot(a)));
+        if (models.Count >= count)
+        {
+            // More models than rooms: tonight uses a random selection, so every model shows up on some nights.
+            Shuffle(models);
+        }
+        else
+        {
+            // Fewer models than rooms: models with a separate shirt material can be varied the most - give them the extra copies.
+            models.Sort((a, b) => HasShirtSlot(b).CompareTo(HasShirtSlot(a)));
+        }
 
         // Shuffled colour orders so each night's outfits are different.
         int[] shirtOrder = ShuffledIndices(shirtColours.Length);

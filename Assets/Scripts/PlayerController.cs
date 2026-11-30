@@ -40,6 +40,11 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private float interactDistance = 3f;
     [SerializeField] private float decisionDistance = 4.5f;  // how close you must be to decide (1/2)
 
+    [Header("Hiding under the bed")]
+    [SerializeField] private float hideEyeHeight = 0.24f;   // eyes just above the floor
+    [SerializeField] private float hideLookYaw = 40f;       // how far you can turn your head while lying there
+    [SerializeField] private float crawlSeconds = 0.9f;
+
     [Header("Field of view")]
     [SerializeField] private float baseFieldOfView = 65f;
     [SerializeField] private float sprintFovBonus = 4f;
@@ -52,6 +57,27 @@ public class PlayerController : MonoBehaviour
 
     /// <summary>The camera, so other scripts (JumpScare, HorrorEffects) can use it.</summary>
     public Camera PlayerCamera => playerCamera;
+
+    /// <summary>The object that holds the camera (the death scene moves and tilts it).</summary>
+    public Transform CameraPivot => cameraPivot;
+
+    /// <summary>The flashlight (the death scene flickers it).</summary>
+    public Flashlight Torch => flashlight;
+
+    /// <summary>True = a cutscene is moving the camera, so this script keeps its hands off.</summary>
+    public bool CinematicControl { get; set; }
+
+    /// <summary>True while lying under the bed (fully in).</summary>
+    public bool IsHiding { get; private set; }
+
+    /// <summary>True while crawling in or out from under the bed.</summary>
+    public bool IsCrawling { get; private set; }
+
+    private Vector3 hideReturnPosition;
+    private Quaternion hideReturnRotation;
+    private Quaternion hideBaseRotation;
+    private float hideYaw, hidePitch;
+    private bool torchWasOn;
 
     private CharacterController controller;
     private float pitch;               // looking up/down angle
@@ -76,10 +102,29 @@ public class PlayerController : MonoBehaviour
 
         GameManager game = GameManager.Instance;
 
+        // F12 = save a screenshot (for the README / presentation) into the "Screenshots" folder.
+        if (keyboard.f12Key.wasPressedThisFrame) TakeScreenshot();
+
         // ESC works in almost every state (pause / unpause)
         if (keyboard.escapeKey.wasPressedThisFrame && game != null)
         {
             game.TogglePause();
+        }
+
+        // A cutscene owns the camera.
+        if (CinematicControl)
+        {
+            SetPrompt("");
+            return;
+        }
+
+        // Under the bed: you can only turn your head a little. (Also while paused, so the camera stays put.)
+        if (IsHiding || IsCrawling)
+        {
+            SetPrompt("");
+            bool paused = game != null && game.State == GameManager.GameState.Paused;
+            if (IsHiding && !paused) HandleHideLook(mouse);
+            return;
         }
 
         bool chasing = game != null && game.State == GameManager.GameState.Chase;
@@ -97,7 +142,14 @@ public class PlayerController : MonoBehaviour
         UpdateCameraFeel(moveAmount, sprinting);
         if (chasing)
         {
-            SetPrompt("");   // no knocking while running for your life!
+            // No knocking while running for your life! The only thing you can use is the bed in the Warden's Room.
+            Interactable looked = LookedAtInteractable();
+            if (looked is HideSpot && looked.CanInteract())
+            {
+                SetPrompt(looked.GetPrompt());
+                if (keyboard.eKey.wasPressedThisFrame) looked.Interact(this);
+            }
+            else SetPrompt("");
             if (keyboard.fKey.wasPressedThisFrame && flashlight != null) flashlight.Toggle();
             return;
         }
@@ -247,6 +299,144 @@ public class PlayerController : MonoBehaviour
         if (keyboard.eKey.wasPressedThisFrame && target.CanInteract())
         {
             target.Interact(this);
+        }
+    }
+
+    /// <summary>Saves a clean screenshot (no HUD or text) as a PNG in a "Screenshots" folder next to Assets.</summary>
+    private void TakeScreenshot()
+    {
+        StartCoroutine(ScreenshotRoutine());
+    }
+
+    private System.Collections.IEnumerator ScreenshotRoutine()
+    {
+        string folder = System.IO.Path.Combine(System.IO.Directory.GetParent(Application.dataPath).FullName, "Screenshots");
+        System.IO.Directory.CreateDirectory(folder);
+        string file = System.IO.Path.Combine(folder, "Screenshot_" + System.DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss") + ".png");
+
+        // Hide the HUD for one frame so the picture is clean, take it, then bring the HUD back.
+        if (UIManager.Instance != null) UIManager.Instance.SetHudVisible(false);
+        yield return null;                          // draw one frame without the HUD
+        ScreenCapture.CaptureScreenshot(file, 2);   // 2x = extra sharp
+        yield return new WaitForEndOfFrame();
+        yield return null;
+        GameManager game = GameManager.Instance;
+        bool hudShouldShow = game == null || game.State == GameManager.GameState.Playing || game.State == GameManager.GameState.Chase || game.State == GameManager.GameState.Paused;
+        if (UIManager.Instance != null)
+        {
+            if (hudShouldShow) UIManager.Instance.SetHudVisible(true); // (not on the end screen)
+            UIManager.Instance.ShowSubtitle("(Screenshot saved)", 1f);
+        }
+    }
+
+    // ------------------------------------------------------------------ hiding under the bed
+
+    /// <summary>Crawl under the bed. "spot" is on the floor under the bed, facing the way you will look out.</summary>
+    public void StartHiding(Transform spot)
+    {
+        if (IsHiding || IsCrawling || spot == null) return;
+        StartCoroutine(CrawlUnder(spot));
+    }
+
+    /// <summary>Crawl back out from under the bed.</summary>
+    public void StopHiding()
+    {
+        if (!IsHiding) return;
+        StartCoroutine(CrawlOut());
+    }
+
+    private System.Collections.IEnumerator CrawlUnder(Transform spot)
+    {
+        IsCrawling = true;
+        hideReturnPosition = transform.position;
+        hideReturnRotation = transform.rotation;
+        controller.enabled = false; // the body can't fit under a bed - move it by hand instead
+
+        // Switch the torch off: a light under the bed would give you away.
+        torchWasOn = flashlight != null && flashlight.IsOn;
+        if (flashlight != null) flashlight.SetOn(false, true);
+        if (UIManager.Instance != null) UIManager.Instance.SetUnderBedOverlay(true);
+        if (AudioManager.Instance != null) AudioManager.Instance.PlayFootstep(transform.position, 0.35f);
+
+        Vector3 startPos = transform.position;
+        Quaternion startRot = transform.rotation;
+        float startEye = cameraPivot != null ? cameraPivot.localPosition.y : eyeHeight;
+        float startPitch = pitch;
+        Quaternion endRot = Quaternion.Euler(0f, spot.eulerAngles.y, 0f);
+
+        float t = 0f;
+        while (t < 1f)
+        {
+            t += Time.deltaTime / crawlSeconds;
+            float k = Mathf.SmoothStep(0f, 1f, t);
+            // Drop down first, then slide in.
+            float drop = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t * 2f));
+            transform.position = Vector3.Lerp(startPos, spot.position, Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t * 1.4f - 0.4f)));
+            transform.rotation = Quaternion.Slerp(startRot, endRot, k);
+            if (cameraPivot != null)
+            {
+                cameraPivot.localPosition = new Vector3(0f, Mathf.Lerp(startEye, hideEyeHeight, drop), 0f);
+                cameraPivot.localRotation = Quaternion.Euler(Mathf.Lerp(startPitch, 0f, k), 0f, Mathf.Sin(t * Mathf.PI) * 6f);
+            }
+            if (t > 0.5f && t - Time.deltaTime / crawlSeconds <= 0.5f && AudioManager.Instance != null)
+                AudioManager.Instance.PlayFootstep(transform.position, 0.3f); // knees on the tiles
+            yield return null;
+        }
+
+        hideBaseRotation = endRot;
+        hideYaw = 0f;
+        hidePitch = 0f;
+        pitch = 0f;
+        IsCrawling = false;
+        IsHiding = true;
+    }
+
+    private System.Collections.IEnumerator CrawlOut()
+    {
+        IsHiding = false;
+        IsCrawling = true;
+        if (UIManager.Instance != null) UIManager.Instance.SetUnderBedOverlay(false);
+        if (AudioManager.Instance != null) AudioManager.Instance.PlayFootstep(transform.position, 0.35f);
+
+        Vector3 startPos = transform.position;
+        Quaternion startRot = transform.rotation;
+        float startEye = cameraPivot != null ? cameraPivot.localPosition.y : hideEyeHeight;
+        float t = 0f;
+        while (t < 1f)
+        {
+            t += Time.deltaTime / crawlSeconds;
+            float k = Mathf.SmoothStep(0f, 1f, t);
+            transform.position = Vector3.Lerp(startPos, hideReturnPosition, Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t * 1.6f)));
+            transform.rotation = Quaternion.Slerp(startRot, hideReturnRotation, k);
+            if (cameraPivot != null)
+            {
+                cameraPivot.localPosition = new Vector3(0f, Mathf.Lerp(startEye, eyeHeight, Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t * 1.5f - 0.5f))), 0f);
+                cameraPivot.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(t * Mathf.PI) * -5f);
+            }
+            yield return null;
+        }
+
+        pitch = 0f;
+        controller.enabled = true;
+        if (flashlight != null && torchWasOn) flashlight.SetOn(true, true);
+        IsCrawling = false;
+    }
+
+    /// <summary>Lying under the bed: turn your head a little, breathe very quietly.</summary>
+    private void HandleHideLook(Mouse mouse)
+    {
+        if (mouse != null)
+        {
+            Vector2 delta = mouse.delta.ReadValue() * mouseSensitivity * 0.6f;
+            hideYaw = Mathf.Clamp(hideYaw + delta.x, -hideLookYaw, hideLookYaw);
+            hidePitch = Mathf.Clamp(hidePitch - delta.y, -12f, 18f);
+        }
+        transform.rotation = hideBaseRotation * Quaternion.Euler(0f, hideYaw, 0f);
+        if (cameraPivot != null)
+        {
+            float breath = Mathf.Sin(Time.time * 1.3f) * 0.004f;
+            cameraPivot.localPosition = new Vector3(0f, hideEyeHeight + breath, 0f);
+            cameraPivot.localRotation = Quaternion.Euler(hidePitch, 0f, 0f);
         }
     }
 

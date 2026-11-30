@@ -48,6 +48,15 @@ public class AudioManager : MonoBehaviour
     [SerializeField] private AudioClip registerPage;          // paper page flip
     [SerializeField] private AudioClip whisper;               // creepy whisper (played at high danger)
 
+    [Header("Break-in and death scene (generated sounds)")]
+    [SerializeField] private AudioClip woodCrack;             // the Warden's Room door cracking under a hit
+    [SerializeField] private AudioClip doorBreak;             // ...and bursting open on the last hit
+    [SerializeField] private AudioClip bodyFall;              // the warden hitting the floor
+    [SerializeField] private AudioClip clockChime;            // one deep bell: 4:00 AM
+    [SerializeField] private AudioClip deathDrone;            // rising dread under the death scene
+    [SerializeField] private AudioClip[] fleshTears;          // the Demon ripping into you
+    [SerializeField] private AudioClip boneCrunch;            // ...and the bones going
+
     [Header("Volumes")]
     [SerializeField, Range(0f, 1f)] private float ambienceVolume = 0.45f;
     [SerializeField, Range(0f, 1f)] private float sfxVolume = 0.9f;
@@ -126,6 +135,33 @@ public class AudioManager : MonoBehaviour
             heartbeatSource.Play();
         }
         if (!heartbeatSource.isPlaying) heartbeatSource.Play();
+    }
+
+    /// <summary>Fades the background track to a volume (0 = silent) over "seconds" (real time).</summary>
+    public void FadeAmbience(float targetVolume, float seconds)
+    {
+        if (ambienceSource == null) return;
+        StartCoroutine(FadeSource(ambienceSource, targetVolume, seconds));
+    }
+
+    private System.Collections.IEnumerator FadeSource(AudioSource source, float target, float seconds)
+    {
+        float start = source.volume;
+        float t = 0f;
+        while (t < 1f && source != null)
+        {
+            t += Time.unscaledDeltaTime / Mathf.Max(0.01f, seconds);
+            source.volume = Mathf.Lerp(start, target, t);
+            yield return null;
+        }
+    }
+
+    /// <summary>Speeds the heartbeat up or slows it down (1 = normal). The death scene slows it to a stop.</summary>
+    public void SetHeartbeatPitch(float pitch, float volume = 1f)
+    {
+        if (heartbeatSource == null) return;
+        heartbeatSource.pitch = pitch;
+        heartbeatSource.volume = volume;
     }
 
     // ------------------------------------------------------------------ one-shot helpers
@@ -330,6 +366,28 @@ public class AudioManager : MonoBehaviour
         source.Play();
         Destroy(temp, clip.length / Mathf.Max(0.1f, pitch) + 0.2f);
     }
+    public void PlayWoodCrack(Vector3 pos) { PlayAt(woodCrack, pos, 1f, 40f); }
+    public void PlayDoorBreak(Vector3 pos) { PlayAt(doorBreak, pos, 1f, 50f); Play2D(doorBreak, 0.5f, 0.85f); }
+    public void PlayBodyFall() { Play2D(bodyFall, 1f, 1f); }
+    public void PlayClockChime() { Play2D(clockChime, 1f, 1f); }
+    public void PlayDeathDrone() { Play2D(deathDrone, 0.85f, 1f); }
+    public void PlayFleshTear() { Play2D(RandomClip(fleshTears), 1f, Random.Range(0.85f, 1.1f)); }
+    public void PlayBoneCrunch() { Play2D(boneCrunch, 1f, Random.Range(0.9f, 1.05f)); }
+
+    /// <summary>A short, sharp, pitched-up monster shriek (one per strike while it mauls you).</summary>
+    public void PlayShriek()
+    {
+        AudioClip clip = demonGrowl != null ? demonGrowl : scream;
+        Play2D(clip, 0.9f, Random.Range(1.15f, 1.4f));
+    }
+
+    /// <summary>A slowed-down roar (for the slow-motion moment before it strikes).</summary>
+    public void PlayDemonRoarSlow()
+    {
+        AudioClip roar = demonRoar != null ? demonRoar : scream;
+        Play2D(roar, 1f, 0.7f);
+    }
+
     public void PlayMonsterAppear(Vector3 pos) { PlayAt(monsterAppearSound, pos, 1f, 60f); }
     public void PlayWhisper(Vector3 pos) { PlayAt(whisper, pos, 0.8f); }
 }

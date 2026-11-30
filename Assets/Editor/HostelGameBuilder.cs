@@ -28,7 +28,7 @@ public static class HostelGameBuilder
     /// Bump this number every time the builder changes. Unity then offers to rebuild
     /// automatically, so the scenes can never be out of date.
     /// </summary>
-    public const int BuilderVersion = 40;
+    public const int BuilderVersion = 45;
     public const string VersionFile = "Assets/Art/Generated/BuildVersion.txt";
 
     /// <summary>Which builder version made the current scenes (0 = never built).</summary>
@@ -158,6 +158,9 @@ public static class HostelGameBuilder
             };
 
             File.WriteAllText(VersionFile, BuilderVersion.ToString());
+            // Remember (for this whole Unity session) that we just rebuilt, so the
+            // "please rebuild" check can never get stuck asking again and again.
+            SessionState.SetInt("HostelGame_RebuiltVersion", BuilderVersion);
             AssetDatabase.SaveAssets();
             EditorSceneManager.OpenScene(MenuScenePath);
 
@@ -417,6 +420,9 @@ public static class HostelAutoRebuildCheck
 
     static bool ScenesOutOfDate()
     {
+        // Already rebuilt THIS builder version in this Unity session? Then don't ask again (prevents an
+        // endless loop). A newer builder version always asks again.
+        if (SessionState.GetInt("HostelGame_RebuiltVersion", 0) >= HostelGameBuilder.BuilderVersion) return false;
         return HostelGameBuilder.BuiltVersion() < HostelGameBuilder.BuilderVersion;
     }
 

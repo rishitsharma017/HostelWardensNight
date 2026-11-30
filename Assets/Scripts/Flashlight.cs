@@ -33,6 +33,17 @@ public class Flashlight : MonoBehaviour
     public float BatteryPercent => maxBattery <= 0f ? 0f : battery / maxBattery;
     public bool IsOn => isOn && battery > 0f;
 
+    /// <summary>Cutscenes dim the beam with this: 1 = normal, 0 = dead.</summary>
+    public float CinematicMultiplier { get; set; } = 1f;
+
+    /// <summary>Switch on/off on purpose (no change if it's already that way).</summary>
+    public void SetOn(bool on, bool click)
+    {
+        if (isOn == on) return;
+        isOn = on;
+        if (click && AudioManager.Instance != null) AudioManager.Instance.PlayFlashlightClick();
+    }
+
     private void Awake()
     {
         battery = maxBattery;
@@ -116,6 +127,7 @@ public class Flashlight : MonoBehaviour
             }
             intensity *= Mathf.Lerp(1f, 0.6f + Mathf.PerlinNoise(Time.time * 15f, 0f) * 0.4f, badness);
         }
+        intensity *= CinematicMultiplier;
         spotLight.intensity = intensity;
         SetLensGlow(baseIntensity > 0f ? intensity / baseIntensity : 1f);
     }

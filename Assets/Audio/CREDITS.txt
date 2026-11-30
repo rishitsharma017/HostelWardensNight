@@ -28,6 +28,8 @@ Made for this project (no licence needed):
   RegisterPage.wav, BatteryPickup.wav, DoorLock.wav, RatSqueak_1/2/3.wav, RatScurry_Loop.wav,
   PhoneRing.wav, PhonePickup.wav, PhoneStatic_Loop.wav,
   Rain_Loop.wav, Thunder_1.wav, Thunder_2.wav, Drip_Loop.wav
+  WoodCrack.wav, DoorBreak.wav, BodyFall.wav, ClockChime.wav, DeathDrone.wav,
+  FleshTear_1-3.wav, BoneCrunch.wav
   Wall pictures in Assets/Art/Story (notices, posters, graffiti, handprints) - drawn with code using Windows fonts  - generated with code (filtered noise + tones)
 
 Ambience/stingers also come from the "Unnerving Ambient Sounds - Horror Game Sound Effect Pack" (Asset Store).

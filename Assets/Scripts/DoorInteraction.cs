@@ -25,8 +25,8 @@ public class DoorInteraction : Interactable
     [SerializeField] private float openDuration = 1.6f;
     [SerializeField] private float slamDuration = 0.18f;
     [SerializeField] private float closeDuration = 0.9f;
-    [SerializeField] private float minAnswerDelay = 1.2f;  // wait after knocking before the door opens
-    [SerializeField] private float maxAnswerDelay = 2.6f;
+    [SerializeField] private float minAnswerDelay = 0.9f;  // silence after knocking before footsteps start (real students)
+    [SerializeField] private float maxAnswerDelay = 1.6f;
 
     private Student student;
     private Quaternion closedRotation;
@@ -91,18 +91,42 @@ public class DoorInteraction : Interactable
         if (GameManager.Instance != null) GameManager.Instance.SetActiveDoor(this);
 
         if (AudioManager.Instance != null) AudioManager.Instance.PlayKnock(transform.position);
-        // Real students take their time. A fake breaking the "never instant" rule opens at once.
         bool instant = student != null && student.AnswersInstantly;
-        yield return new WaitForSeconds(instant ? 0.15f : Random.Range(minAnswerDelay, maxAnswerDelay));
 
-        // The door swings for exactly as long as the creak lasts, so sound and movement match.
-        float creakLength = AudioManager.Instance != null ? AudioManager.Instance.PlayDoorCreak(transform.position) : 0f;
-        float swingTime = creakLength > 0.3f ? creakLength * 0.95f : openDuration;
-        if (student != null) student.Appear();
-        if (roomLight != null) roomLight.enabled = true;
-        if (faceLight != null) faceLight.enabled = true;
+        if (instant)
+        {
+            // NOT HUMAN: the door flies open while you're still knocking. No footsteps, no bolt, no creak.
+            yield return new WaitForSeconds(0.08f);
+            if (student != null) student.Appear();
+            if (roomLight != null) roomLight.enabled = true;
+            if (faceLight != null) faceLight.enabled = true;
+            if (CameraShake.Instance != null) CameraShake.Instance.Shake(0.25f);
+            yield return RotateDoor(Quaternion.Euler(0f, openAngle, 0f) * closedRotation, 0.3f, true);
+        }
+        else
+        {
+            // A real boy was asleep: wait... slow footsteps come to the door... the bolt slides back... creak.
+            yield return new WaitForSeconds(Random.Range(minAnswerDelay, maxAnswerDelay));
+            Vector3 inside = transform.position + transform.forward * 2.5f;
+            int steps = Random.Range(3, 5);
+            for (int i = 0; i < steps; i++)
+            {
+                Vector3 stepPos = Vector3.Lerp(inside, transform.position + transform.forward * 0.6f, (i + 1f) / steps);
+                if (AudioManager.Instance != null) AudioManager.Instance.PlayFootstep(stepPos, 0.45f);
+                yield return new WaitForSeconds(Random.Range(0.45f, 0.6f));
+            }
+            if (AudioManager.Instance != null) AudioManager.Instance.PlayDoorLock(transform.position); // unbolting
+            yield return new WaitForSeconds(0.45f);
 
-        yield return RotateDoor(Quaternion.Euler(0f, openAngle, 0f) * closedRotation, swingTime, true);
+            // The door swings for exactly as long as the creak lasts, so sound and movement match.
+            float creakLength = AudioManager.Instance != null ? AudioManager.Instance.PlayDoorCreak(transform.position) : 0f;
+            float swingTime = creakLength > 0.3f ? creakLength * 0.95f : openDuration;
+            if (student != null) student.Appear();
+            if (roomLight != null) roomLight.enabled = true;
+            if (faceLight != null) faceLight.enabled = true;
+
+            yield return RotateDoor(Quaternion.Euler(0f, openAngle, 0f) * closedRotation, swingTime, true);
+        }
 
         State = DoorState.Open;
         if (student != null && UIManager.Instance != null)

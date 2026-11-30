@@ -12,9 +12,9 @@ using U = HostelBuilderUtils;
 ///
 /// CORRIDOR LAYOUT (seen from above, the corridor runs along the X axis):
 ///
-///   z = +1.5  | wall | wall | 101 | wall | 102 | wall | 103 | wall | 104 | wall | wall |
+///   z = +1.5  | wall | wall | 101 | wall | 102 | wall | 103 | wall | 104 | wall | 105 |
 ///             |  start (desk)                                      far end (monsters) |
-///   z = -1.5  | wall | wall | 105 | wall | 106 | wall | 107 | wall | 108 | wall | wall |
+///   z = -1.5  | wall | wall | 106 | wall | 107 | wall | 108 | wall | 109 | wall | 110 |
 ///             x=0                                                                 x=33
 ///
 /// Every piece of the hospital pack is 3 m wide, so the corridor is 11 pieces long.
@@ -26,7 +26,7 @@ public static class HostelSceneBuilder
     const int SegCount = 11;         // pieces along the corridor
     const float HalfWidth = 1.5f;    // corridor is 3 m wide
     const float CeilingY = 2.92f;
-    static readonly int[] DoorSegments = { 2, 4, 6, 8 };
+    static readonly int[] DoorSegments = { 2, 4, 6, 8, 10 };   // 5 doors per side = 10 rooms
     static float Length => Seg * SegCount;
 
     /// <summary>What BuildCorridor gives back.</summary>
@@ -174,6 +174,13 @@ public static class HostelSceneBuilder
         U.SetArray(am, "laughs", a.laughs);
         U.SetArray(am, "cries", a.cries);
         U.Set(am, "demonGrowl", a.demonGrowl);
+        U.Set(am, "woodCrack", a.woodCrack);
+        U.Set(am, "doorBreak", a.doorBreak);
+        U.Set(am, "bodyFall", a.bodyFall);
+        U.Set(am, "clockChime", a.clockChime);
+        U.Set(am, "deathDrone", a.deathDrone);
+        U.SetArray(am, "fleshTears", a.fleshTears);
+        U.Set(am, "boneCrunch", a.boneCrunch);
 
         // Rats: 5 placed, each one has a 70% chance to show up, at a random spot (see Rat.cs).
         SpawnRats(a, 5);
@@ -582,7 +589,7 @@ public static class HostelSceneBuilder
 
                 if (doorIndex >= 0)
                 {
-                    int roomNumber = (north ? 101 : 105) + doorIndex;
+                    int roomNumber = (north ? 101 : 106) + doorIndex;
                     GameObject modulePrefab = (doorCounter % 2 == 0) ? a.doorRoomModuleA : a.doorRoomModuleB;
                     if (modulePrefab == null) modulePrefab = a.doorRoomModuleA != null ? a.doorRoomModuleA : a.doorRoomModuleB;
                     doorCounter++;
@@ -723,6 +730,25 @@ public static class HostelSceneBuilder
         if (desk != null) { U.FitLongestSide(desk, 1.1f); U.AlignLongAxis(desk, false); U.PlaceOnFloor(desk, -0.75f, 0f, 5.0f); }
         GameObject chair = U.Spawn(a.woodChair, furniture, Vector3.zero, Quaternion.Euler(0f, 20f, 0f));
         if (chair != null) { U.FitLongestSide(chair, 0.9f); U.PlaceOnFloor(chair, -0.7f, 0f, 4.2f); }
+
+        // Under the cot is where you hide when the Demon breaks in (HideSpot).
+        // A trigger box around the whole bed shows the "[E] Hide" prompt; the view point is on the floor
+        // under the head end, looking out past the foot of the bed towards the door.
+        HideSpot hideSpot = null;
+        if (cot != null && gameplay)
+        {
+            Bounds cb = U.GetBounds(cot);
+            GameObject hide = U.Empty("HideUnderBed", furniture);
+            hide.transform.position = cb.center;
+            BoxCollider hideBox = hide.AddComponent<BoxCollider>();
+            hideBox.isTrigger = true;
+            hideBox.size = cb.size + new Vector3(0.15f, 0.15f, 0.15f);
+            GameObject view = U.Empty("HideView", hide.transform);
+            view.transform.position = new Vector3(cb.center.x - cb.extents.x * 0.2f, 0f, cb.max.z - 0.55f);
+            view.transform.rotation = Quaternion.LookRotation(new Vector3(-0.38f, 0f, -1f).normalized);
+            hideSpot = hide.AddComponent<HideSpot>();
+            U.Set(hideSpot, "viewPoint", view.transform);
+        }
 
         GameObject wait = U.Empty("DemonWaitPoint", door.transform);
         wait.transform.localPosition = new Vector3(0f, 0f, -1.3f);
@@ -891,12 +917,28 @@ public static class HostelSceneBuilder
                 Mood(f, "Abandoned", roomLight, new Color(0.85f, 0.78f, 0.45f), 2.2f, 15f);
                 break;
 
-            default: // 108 THE STUDIER - desk under the window, chair pulled out, cold moonlight
+            case 108: // THE STUDIER - desk under the window, chair pulled out, cold moonlight
                 Furnish(a.bed, f, 2.0f, Axis.Z, 0.8f, 3.6f, 0f);
                 Furnish(a.woodTable, f, 1.1f, Axis.X, -0.6f, 5.15f, 0f);
                 Furnish(a.woodChair, f, 0.9f, Axis.None, -0.9f, 4.3f, 140f);
                 Furnish(a.woodChair, f, 0.9f, Axis.None, 0.1f, 4.6f, 200f);
                 Mood(f, "The Studier", roomLight, new Color(0.5f, 0.6f, 0.9f), 3.2f, 0f);
+                break;
+
+            case 109: // QUARANTINE - hospital bed behind a drawn curtain, medicine, a cold flickering light
+                Furnish(a.hospitalBed, f, 2.1f, Axis.Z, 0.75f, 4.0f, 0f);
+                Furnish(a.curtain, f, 2.3f, Axis.Z, -0.05f, 3.9f, 0f, true);
+                Furnish(a.medBox, f, 0.55f, Axis.None, -0.9f, 5.0f, -20f);
+                Furnish(a.ironChair, f, 0.9f, Axis.None, -0.85f, 3.3f, 160f);
+                Mood(f, "Quarantine", roomLight, new Color(0.55f, 0.8f, 0.85f), 2.4f, 7f);
+                break;
+
+            default: // 110 TWO CHAIRS - two chairs facing each other under a bare bulb, the bed pushed aside
+                Furnish(a.bed, f, 2.0f, Axis.Z, 0.85f, 4.0f, 2f);
+                Furnish(a.woodChair, f, 0.9f, Axis.None, -0.55f, 3.4f, 0f);
+                Furnish(a.woodChair, f, 0.9f, Axis.None, -0.55f, 4.7f, 180f);
+                Hang(a.incandescentLamp, f, 0.45f, -0.55f, 4.05f);
+                Mood(f, "Two Chairs", roomLight, new Color(1f, 0.62f, 0.38f), 2.2f, 5f);
                 break;
         }
     }
@@ -957,7 +999,7 @@ public static class HostelSceneBuilder
     {
         float[] xs = { 1.8f, 4.5f, 7.5f, 10.5f, 13.5f, 16.5f, 19.5f, 22.5f, 25.5f, 28.5f, 31.5f };
         float[] bursts = { 1f, 3f, 6f, 12f, 3f, 4f, 9f, 3f, 8f, 16f, 10f };
-        bool[] broken = { false, false, false, true, false, false, true, false, false, false, true }; // dead tubes = dark gaps
+        bool[] broken = { false, false, false, true, false, false, true, false, false, true, false }; // dead tubes = dark gaps
         // Point-light shadows cost 6 shadow maps each, so only the flashlight casts shadows.
         bool[] shadows = new bool[11];
 
@@ -1034,7 +1076,7 @@ public static class HostelSceneBuilder
     // =====================================================================================
     // WALL STORYTELLING
     // The corridor runs along X. North wall at z = +1.5 (faces -Z), south wall at z = -1.5 (faces +Z).
-    // Doors are at x = 7.5, 13.5, 19.5, 25.5 (about 0.75 m either side) - pictures stay clear of them.
+    // Doors are at x = 7.5, 13.5, 19.5, 25.5, 31.5 (about 0.75 m either side) - pictures stay clear of them.
     // =====================================================================================
 
     const string StoryFolder = "Assets/Art/Story/";

@@ -15,6 +15,9 @@ public class CameraShake : MonoBehaviour
     [SerializeField] private float traumaFadeSpeed = 1.4f;
     [SerializeField] private float shakeSpeed = 22f;    // how fast the shake wobbles
 
+    /// <summary>Scales the whole shake (the death scene turns it way up).</summary>
+    public float Multiplier { get; set; } = 1f;
+
     private float trauma;        // 0 = calm, 1 = maximum shake
     private float seed;          // random start point so shakes look different
 
@@ -33,7 +36,7 @@ public class CameraShake : MonoBehaviour
     private void LateUpdate()
     {
         // Squaring makes small shakes very subtle and big shakes very strong.
-        float strength = trauma * trauma;
+        float strength = trauma * trauma * Multiplier;
         float t = Time.unscaledTime * shakeSpeed;
 
         // Perlin noise gives smooth random values between 0 and 1. We turn it into -1..1.

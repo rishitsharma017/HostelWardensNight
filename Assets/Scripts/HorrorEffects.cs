@@ -45,6 +45,13 @@ public class HorrorEffects : MonoBehaviour
     private LensDistortion lensDistortion;
     private ColorAdjustments colorAdjustments;
 
+    /// <summary>True while the death scene runs: it controls the heartbeat itself.</summary>
+    public bool CinematicActive { get; set; }
+    /// <summary>0..1: how far the death scene drains the picture (heavy vignette, colour drained, grain).</summary>
+    public float CinematicAmount { get; set; }
+
+    private float baseSaturation;
+
     private float pulse;              // a short spike of effects (e.g. when you lose sanity)
     private float footstepsTimer;
     private float bookHeadTimer;
@@ -69,6 +76,7 @@ public class HorrorEffects : MonoBehaviour
             globalVolume.profile.TryGet(out lensDistortion);
             globalVolume.profile.TryGet(out colorAdjustments);
         }
+        if (colorAdjustments != null) baseSaturation = colorAdjustments.saturation.value;
         footstepsTimer = footstepsInterval;
         bookHeadTimer = bookHeadInterval * 0.5f;
     }
@@ -98,7 +106,7 @@ public class HorrorEffects : MonoBehaviour
         pulse = Mathf.MoveTowards(pulse, 0f, Time.deltaTime * 0.8f);
 
         UpdatePostProcessing(stress, chasing);
-        UpdateHeartbeat(sanity);
+        if (!CinematicActive) UpdateHeartbeat(sanity);
 
         // More danger = all lights flicker more.
         FlickerLight.GlobalFlickerBoost = chasing ? 1.3f : danger01 + pulse * 0.5f;
@@ -133,6 +141,16 @@ public class HorrorEffects : MonoBehaviour
         if (filmGrain != null) filmGrain.intensity.value = Mathf.Lerp(grainCalm, grainScared, stress);
         if (chromatic != null) chromatic.intensity.value = Mathf.Clamp01(Mathf.Lerp(chromaticCalm, chromaticScared, stress) + pulse * 0.6f);
         if (lensDistortion != null) lensDistortion.intensity.value = Mathf.Clamp(wobble - pulse * 0.4f, -1f, 1f);
+
+        // The death scene: the picture drains of colour and closes in.
+        float c = CinematicAmount;
+        if (colorAdjustments != null) colorAdjustments.saturation.value = Mathf.Lerp(baseSaturation, -75f, c);
+        if (c > 0f)
+        {
+            if (vignette != null) vignette.intensity.value = Mathf.Lerp(vignette.intensity.value, 0.8f, c);
+            if (filmGrain != null) filmGrain.intensity.value = Mathf.Lerp(filmGrain.intensity.value, 1f, c);
+            if (chromatic != null) chromatic.intensity.value = Mathf.Clamp01(chromatic.intensity.value + c * 0.4f);
+        }
     }
 
     private void UpdateHeartbeat(SanityManager sanity)

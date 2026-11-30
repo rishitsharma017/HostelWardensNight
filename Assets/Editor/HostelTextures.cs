@@ -14,7 +14,7 @@ public static class HostelTextures
     public const int PaperWidth = 760;
     public const int PaperHeight = 900;
     public const int FirstRowTop = 250;   // where the entries text starts (from the top)
-    public const int RowHeight = 62;      // distance between ruled lines = text line height
+    public const int RowHeight = 50;      // distance between ruled lines = text line height (10 rooms fit)
     public const int MarginX = 96;        // red margin line
 
     public static Sprite CreatePaperSprite(string path)
@@ -92,9 +92,24 @@ public static class HostelTextures
             for (int x = 0; x < size; x++)
             {
                 Vector2 p = new Vector2(x / (size - 1f) - 0.5f, y / (size - 1f) - 0.5f) * 2f;
-                float a = Mathf.SmoothStep(0.25f, 1.35f, p.magnitude);
+                // Very gradual fade (no visible "peephole" edge): clear in the middle, darker towards the edges.
+                float a = Mathf.Pow(Mathf.SmoothStep(0.15f, 1.6f, p.magnitude), 1.6f) * 0.92f;
                 tex.SetPixel(x, y, new Color(0f, 0f, 0f, a));
             }
+        }
+        return SaveSprite(tex, path);
+    }
+
+    /// <summary>Dark on the left, fading smoothly to clear on the right (behind the menu text).</summary>
+    public static Sprite CreateSideFadeSprite(string path)
+    {
+        const int w = 256, h = 4;
+        Texture2D tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+        for (int x = 0; x < w; x++)
+        {
+            float t = x / (w - 1f);
+            float a = 0.75f * (1f - Mathf.SmoothStep(0f, 1f, t)); // 75% dark on the left -> 0% on the right
+            for (int y = 0; y < h; y++) tex.SetPixel(x, y, new Color(0f, 0f, 0f, a));
         }
         return SaveSprite(tex, path);
     }

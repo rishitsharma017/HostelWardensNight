@@ -14,6 +14,9 @@ public class FlickerLight : MonoBehaviour
     /// <summary>Extra flicker added to every light (0 = normal, 1 = crazy). Set by HorrorEffects.</summary>
     public static float GlobalFlickerBoost = 0f;
 
+    /// <summary>True = EVERY light is dead (the death scene). Reset when a new scene starts.</summary>
+    public static bool Blackout = false;
+
     /// <summary>Every FlickerLight that is currently switched on (each light adds/removes itself).</summary>
     private static readonly System.Collections.Generic.List<FlickerLight> allLights = new System.Collections.Generic.List<FlickerLight>();
 
@@ -124,9 +127,11 @@ public class FlickerLight : MonoBehaviour
             currentlyOn = wantOn;
         }
 
+        if (Blackout) wantOn = false;
+
         // 3) Apply it. A little noise makes even a "steady" tube feel alive.
         float noise = Mathf.PerlinNoise(Time.time * 8f, transform.position.x) * 0.15f + 0.85f;
-        lightSource.intensity = wantOn ? baseIntensity * noise : baseIntensity * 0.02f;
+        lightSource.intensity = wantOn ? baseIntensity * noise : (Blackout ? 0f : baseIntensity * 0.02f);
 
         if (lampRenderer != null && onMaterial != null && offMaterial != null)
         {
@@ -136,7 +141,7 @@ public class FlickerLight : MonoBehaviour
 
         if (buzzSource != null)
         {
-            buzzSource.volume = wantOn ? 0.14f : 0.02f; // gentle hum - 11 tubes add up
+            buzzSource.volume = wantOn ? 0.14f : (Blackout ? 0f : 0.02f); // gentle hum - 11 tubes add up
         }
     }
 }

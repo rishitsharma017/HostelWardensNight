@@ -31,7 +31,7 @@ public class HostelAssets
 
     // Created by the builder
     public TMP_FontAsset font;
-    public Sprite paperSprite, vignetteSprite;
+    public Sprite paperSprite, vignetteSprite, sideFadeSprite;
     public Texture2D flashlightCookie;
     public Material redEyeMaterial;
     public GameObject batteryPrefab;
@@ -49,6 +49,9 @@ public class HostelAssets
     public GameObject ratPrefab;
     public AudioClip doorCreak, doorCreakClose, doorSlam, doorLock, lightBuzz, lightFlicker, heartbeat, panicHeartbeat,
                      scream, flashlightClick, batteryPickup, registerPage, whisper;
+    public AudioClip woodCrack, doorBreak, bodyFall, clockChime, deathDrone;   // break-in + death scene (generated)
+    public AudioClip[] fleshTears;
+    public AudioClip boneCrunch;
 }
 
 /// <summary>
@@ -123,6 +126,7 @@ public static class HostelAssetSetup
         a.font = CreateFontAsset();
         a.paperSprite = HostelTextures.CreatePaperSprite(GeneratedFolder + "/RegisterPaper.png");
         a.vignetteSprite = HostelTextures.CreateVignetteSprite(GeneratedFolder + "/Vignette.png");
+        a.sideFadeSprite = HostelTextures.CreateSideFadeSprite(GeneratedFolder + "/SideFade.png");
         a.flashlightCookie = HostelTextures.CreateFlashlightCookie(GeneratedFolder + "/FlashlightCookie.png");
         a.redEyeMaterial = CreateLitMaterial("Mat_RedEyes", new Color(0.6f, 0f, 0f), new Color(1f, 0.04f, 0.02f) * 16f, 0.2f, 0f); // very bright = glows (bloom)
         a.batteryPrefab = CreateBatteryPrefab();
@@ -157,7 +161,7 @@ public static class HostelAssetSetup
 
         // The Demon has its OWN animations (Run, Idle, Punch...), so we keep its rig as it is
         // and only make the looping ones loop.
-        SetLoopingClips(DemonFbx, new[] { "Run1", "Idle1", "Idle2", "Walk1" });
+        SetLoopingClips(DemonFbx, new[] { "Run1", "Idle1", "Idle2", "Idle3", "Walk1" });
     }
 
     // -------------------------------------------------------------------------------------
@@ -526,6 +530,14 @@ public static class HostelAssetSetup
         AddState(c, "Run", run, false);
         AddState(c, "Bang", bang, false);       // pounding on the Warden's Room door
         AddState(c, "Attack", attack, false);   // the jump scare
+        // Breaking into the Warden's Room: it walks around slowly and looks for you.
+        Motion walk = ClipNamed(DemonFbx, "Walk1");
+        if (walk == null) walk = run;
+        Motion search = ClipNamed(DemonFbx, "Idle3");
+        if (search == null) search = ClipNamed(DemonFbx, "Idle2");
+        if (search == null) search = idle;
+        AddState(c, "Walk", walk, false);
+        AddState(c, "Search", search, false);
         return c;
     }
 
@@ -711,6 +723,13 @@ public static class HostelAssetSetup
         a.phonePickup = LoadSfx("PhonePickup.wav");
         a.phoneStatic = LoadSfx("PhoneStatic_Loop.wav");
         a.demonGrowl = LoadSfx("DemonGrowl.wav");
+        a.woodCrack = LoadSfx("WoodCrack.wav");
+        a.doorBreak = LoadSfx("DoorBreak.wav");
+        a.bodyFall = LoadSfx("BodyFall.wav");
+        a.clockChime = LoadSfx("ClockChime.wav");
+        a.deathDrone = LoadSfx("DeathDrone.wav");
+        a.fleshTears = new[] { LoadSfx("FleshTear_1.wav"), LoadSfx("FleshTear_2.wav"), LoadSfx("FleshTear_3.wav") };
+        a.boneCrunch = LoadSfx("BoneCrunch.wav");
         a.footsteps = SliceFootsteps(SfxFolder + "/Footsteps_Raw.mp3", SfxFolder + "/Footsteps");
     }
 

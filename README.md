@@ -4,7 +4,7 @@
 
 # HOSTEL WARDEN'S NIGHT
 
-**Block C. 2:00 AM. Eight doors. Not all of them are students.**
+**Block C. 2:00 AM. Ten doors. Not all of them are students.**
 
 ![Unity 6.3](https://img.shields.io/badge/Unity-6.3_URP-111?logo=unity&style=for-the-badge)
 ![Windows](https://img.shields.io/badge/Windows-111?style=for-the-badge)
@@ -16,7 +16,7 @@
 
 ---
 
-You are the night warden of an old boys' hostel. Your job is a room check: knock on all eight doors before 4:00 AM and confirm that every student is where he should be.
+You are the night warden of an old boys' hostel. Your job is a room check: knock on all ten doors before 4:00 AM and confirm that every student is where he should be. The night lasts about three minutes. You won't have time to hesitate.
 
 Someone answers every door. Some of them aren't students.
 
@@ -30,7 +30,7 @@ When a door opens, compare whoever is standing there with the register: his name
 
 ![A student answers the door](docs/screenshots/student-at-door.jpg)
 
-Every fake has exactly one thing wrong with it. It might be a wrong name, a face that doesn't match the photo, red eyes, a head turned too far, a creepy line, or the way it leans toward you. Or it might cast **no shadow** under your flashlight.
+Real students take their time: slow footsteps, the bolt sliding back, a creak. Every fake has exactly one thing wrong with it. It might be a wrong name, a face that doesn't match the photo, red eyes, a head turned too far, a creepy line, or the way it leans toward you. Or it might cast **no shadow** under your flashlight.
 
 ![The hostel register](docs/screenshots/register.jpg)
 
@@ -62,13 +62,23 @@ Get three rooms wrong and something is released into the corridor. Run to the Wa
 
 ---
 
+### Under the bed
+
+The Warden's Room door won't hold. It takes four hits. Get under the bed before the fourth, keep still, and watch its feet as it searches the room.
+
+If you're still standing when it walks in, it finds you. And you don't want to see what it does next.
+
+![Hiding under the bed](docs/screenshots/under-bed.png)
+
+---
+
 ## Controls
 
 | Key | Action |
 |---|---|
 | WASD / Shift | Move / sprint |
 | Mouse | Look |
-| E | Knock, answer the phone, pick up batteries |
+| E | Knock, answer the phone, pick up batteries, hide under the bed |
 | F | Flashlight |
 | TAB | Open the register |
 | 1 / 2 | Mark Present / Lock Door |
@@ -81,7 +91,8 @@ Get three rooms wrong and something is released into the corridor. Run to the Wa
 - **Phone rules** that change what counts as a fake halfway through the night.
 - **A register with live ID photos,** taken by an off-screen camera while the game runs.
 - **Atmosphere:** a thunderstorm and lightning, dust in the flashlight beam, flickering tube lights, rats, and blood trails.
-- **Two monsters:** the Book Head and the Demon.
+- **Two monsters:** the Book Head and the Demon. The Demon can smash its way into the Warden's Room and hunt you through it.
+- **A cinematic death:** run out of time or get caught, and the lights die one by one before something drags you down.
 - **Generated from code.** One "Build Everything" editor tool creates both scenes.
 
 ## Download
@@ -102,7 +113,7 @@ This repo contains only my own work: scripts, the editor builder, generated text
 | *Demon Horror Creature with Weapon* – Unity Asset Store | `Assets/Demon Horror Creature with Weapon/` |
 | *BookHeadMonster* – Unity Asset Store | `Assets/BookHeadMonster/` |
 | *Unnerving Ambient Sounds – Horror Game Sound Effect Pack* – Unity Asset Store | `Assets/Unnerving Ambient Sounds - Horror Game Sound Effect Pack/` |
-| Male student characters from **Mixamo** (FBX for Unity, T-pose), at least 3 | `Assets/Models/Characters/` |
+| Male student characters from **Mixamo** (FBX for Unity, T-pose), ideally 10 | `Assets/Models/Characters/` |
 | Mixamo animations: Breathing Idle, Sad Idle, Zombie Idle, Zombie Running | `Assets/Models/Animations/` (named `Anim_BreathingIdle.fbx`, and so on) |
 
 Then open the project in **Unity 6000.3** and click **Hostel Game → Build Everything**. Open the `MainMenu` scene and press Play.
