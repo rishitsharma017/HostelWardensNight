@@ -28,7 +28,7 @@ public static class HostelGameBuilder
     /// Bump this number every time the builder changes. Unity then offers to rebuild
     /// automatically, so the scenes can never be out of date.
     /// </summary>
-    public const int BuilderVersion = 45;
+    public const int BuilderVersion = 46;
     public const string VersionFile = "Assets/Art/Generated/BuildVersion.txt";
 
     /// <summary>Which builder version made the current scenes (0 = never built).</summary>

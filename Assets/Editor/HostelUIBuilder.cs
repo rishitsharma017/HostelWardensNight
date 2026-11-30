@@ -312,7 +312,7 @@ public static class HostelUIBuilder
         title.lineSpacing = -10f;
         Place(title.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(120, -170), new Vector2(1000, 260));
 
-        TMP_Text tagline = Text("Tagline", root, "Block C.  2:00 AM.  Eight doors.  Not all of them are students.", 24, Dim, TextAlignmentOptions.TopLeft);
+        TMP_Text tagline = Text("Tagline", root, "Block C.  2:00 AM.  Ten doors.  Not all of them are students.", 24, Dim, TextAlignmentOptions.TopLeft);
         tagline.fontStyle = FontStyles.Italic;
         tagline.textWrappingMode = TextWrappingModes.Normal;
         Place(tagline.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(124, -440), new Vector2(640, 80));
