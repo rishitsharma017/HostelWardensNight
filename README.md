@@ -1,6 +1,6 @@
 <div align="center">
 
-![Hostel Warden's Night](docs/screenshots/main-menu.jpg)
+<a href="https://github.com/rishitsharma017/HostelWardensNight/releases/latest"><img src="docs/preview.webp" alt="Hostel Warden's Night - gameplay preview" width="100%"></a>
 
 # HOSTEL WARDEN'S NIGHT
 
@@ -99,6 +99,8 @@ If you're still standing when it walks in, it finds you. And you don't want to s
 ## Download
 
 Get the latest build from [**Releases**](https://github.com/rishitsharma017/HostelWardensNight/releases/latest). Unzip it and run `HostelWardensNight.exe`. Windows 10/11, 64-bit. Headphones recommended.
+
+![Main menu](docs/screenshots/main-menu.jpg)
 
 <details>
 <summary><b>Running it from source</b></summary>
